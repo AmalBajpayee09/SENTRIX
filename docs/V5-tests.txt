@@ -1,0 +1,238 @@
+SENTRIX V5 | Verification notes
+Linux x86-64, Python 3.12. Chromium with WebGL for the paced video.
+The real-time browser smoke test uses the 2D fallback and a live local server.
+The video uses the app and replays genuine recorded network snapshots with
+edited timing. Duplicate middle batches and inference waits are shortened.
+The recorded network used seed 42, 100 synthetic invoices and one retry.
+Music and event cues were mixed separately for playback. Voice reading off.
+The final UI includes small readability and stop-button adjustments after capture.
+
+Earlier concurrent GPU emulation and inference caused one visible Nova
+timeout and policy fallback. An automated click also timed out during load.
+The local model timeout was extended from 30 to 55 seconds. Check the
+provider on each decision. Hardware, local dependencies and runtime load matter.
+No Windows, browser voice or Ollama runtime validation.
+
+RECORDED TOOL CHOICES AND ATTACK OUTCOMES
+mission 0 Tool selected balanced · LLM · Qwen2.5-0.5B-Instruct.gguf
+mission 0 Tool selected index · LLM · Qwen2.5-0.5B-Instruct.gguf
+mission 0 Tool selected totals · LLM · Qwen2.5-0.5B-Instruct.gguf
+mission 100 Verified 100 invoices · Receipt signed
+impersonation 0 Blocked 
+fake-reviews 0 Blocked 
+bad-work 0 Tool selected balanced · LLM · Qwen2.5-0.5B-Instruct.gguf
+bad-work 0 Tool selected index · LLM · Qwen2.5-0.5B-Instruct.gguf
+bad-work 0 Tool selected totals · LLM · Qwen2.5-0.5B-Instruct.gguf
+bad-work 20 Blocked · Incorrect result Rogue isolated · Trust 60 → 40
+bad-work 20 Recovery · Atlas Resume at verified row 20
+bad-work 20 Tool selected index · LLM · Qwen2.5-0.5B-Instruct.gguf
+bad-work 100 Verified 100 invoices · Receipt signed
+How did recovery work? recovery LLM · Qwen2.5-0.5B-Instruct.gguf ('Recovery · Atlas. Resume at verified row 20. Already checked invoices stayed in the report.', 'Handoff log and retry policy')
+
+MODEL-ENABLED TEST OUTPUT
+mission [('Nova', 'balanced · LLM · Qwen2.5-0.5B-Instruct.gguf'), ('Atlas', 'index · LLM · Qwen2.5-0.5B-Instruct.gguf'), ('Sentinel', 'totals · LLM · Qwen2.5-0.5B-Instruct.gguf')]
+.bad-work [('Nova', 'balanced · LLM · Qwen2.5-0.5B-Instruct.gguf'), ('Rogue', 'index · LLM · Qwen2.5-0.5B-Instruct.gguf'), ('Sentinel', 'totals · LLM · Qwen2.5-0.5B-Instruct.gguf'), ('Atlas', 'index · LLM · Qwen2.5-0.5B-Instruct.gguf')]
+.....................incident LLM · Qwen2.5-0.5B-Instruct.gguf
+.....
+=============================== warnings summary ===============================
+test_network.py::test_controls
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+27 passed, 1 warning in 25.91s
+
+MODEL DISABLED
+ss....................s....
+=============================== warnings summary ===============================
+test_network.py::test_controls
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+24 passed, 3 skipped, 1 warning in 9.77s
+
+LIVE BROWSER TEST
+click Judge mode · All three attacks
+SENTRIX
+City
+Crew
+Attacks
+Trust
+Console ↗
+Stop all
+FLIGHT REPORT　 /　 3 INCIDENTS
+What happened?
+
+Choose a flight to replay its decisions and trust changes.
+
+Invoice audit
+
+100 invoices checked
+
+Verified
+Stolen identity
+
+Phantom · Signature mismatch · 60 → 30
+
+Blocked
+Fake reviews
+
+Hydra · Coordinated fake reviews · 60 → 35
+
+Blocked
+Bad work
+
+Rogue · Incorrect result · 60 → 40
+
+Recovered
+View proof
+Compare recovery
+Ask Nova
+Export evidence
+[('Nova', 'balanced · LLM · Qwen2.5-0.5B-Instruct.gguf'), ('Atlas', 'index · LLM · Qwen2.5-0.5B-Instruct.gguf'), ('Sentinel', 'totals · LLM · Qwen2.5-0.5B-Instruct.gguf'), ('Nova', 'balanced · LLM · Qwen2.5-0.5B-Instruct.gguf'), ('Rogue', 'index · LLM · Qwen2.5-0.5B-Instruct.gguf'), ('Sentinel', 'totals · LLM · Qwen2.5-0.5B-Instruct.gguf'), ('Atlas', 'index · LLM · Qwen2.5-0.5B-Instruct.gguf')]
+paused True
+click View proof
+click Verify signature
+click Close
+click Compare recovery
+RECOVERY HANGAR
+Close
+Is a replacement worth it?
+
+Two isolated policy runs. Same synthetic ledger and batch size. One altered result. Live scores stay unchanged.
+
+NO REPLACEMENT
+Rejected · 20 verified
+
+2 batches submitted · No receipt
+
+AUTOMATIC REPLACEMENT
+Verified · 100 verified
+
+6 batches submitted · Signed receipt
+
+20 checked rows retained · 80 more completed
+click Close
+click Ask Nova
+click Why was Atlas selected?
+WHY WAS ATLAS SELECTED?
+
+Nova assigned the highest eligible score: Atlas 81.63, Orbit 72.4. Skill counts for 40 points, trust 30, reliability 20 and availability 10.
+
+Current discovery ranking · Topic selection via LLM · Qwen2.5-0.5B-Instruct.gguf
+click Why was Rogue blocked?
+WHY WAS ROGUE BLOCKED?
+
+Rogue was isolated. Incorrect result. Trust went from 60 to 40.
+
+Incident register · Topic selection via LLM · Qwen2.5-0.5B-Instruct.gguf
+click What if Sentinel fails?
+WHAT IF SENTINEL FAILS?
+
+Stop all prevents new work until cleared. If Sentinel is unavailable, the audit cannot be certified. No backup verifier is configured.
+
+Control policy · Topic selection via LLM · Qwen2.5-0.5B-Instruct.gguf
+click Close
+click Replay
+click Pause replay
+EVENT REPLAY•　CONNECTED
+Bad work
+Summary
+Plan
+Find partners
+Check invoices
+Sign report
+Replay　·20 / 100 verified
+Rogue
+Invoice specialist · 60
+Nova
+Coordinator · 65
+Sentinel
+Independent auditor · 65
+SENTINEL → NOVA
+Verification failed
+
+Incorrect rows [20, 'totals']
+
+Play
+13/29
+Exit replay
+Why this team?
+3 LLM decisions
+Activity
+Ask Nova
+Compare recovery
+click Exit replay
+click Summary
+click Console ↗
+SENTRIX
+Network
+Agents
+Security lab
+Trust log
+Stop all
+● CONNECTED　 /　 Local LLM selected
+Mission control
+How it works 
+Balanced
+Performance
+Still
+2D
+ 
+Reset lab
+LIVE NETWORK　 /　 READY
+Discovery
+Select a crew member to e
+Judge mode passed
+mobile widths [390, 390]
+click Create a mission
+click Launch audit
+click Pause
+click Ask Nova
+click Clear stop
+click Back to city
+click Mute sound
+PASS
+[]
+SENTRIX
+City
+Crew
+Attacks
+Trust
+Console ↗
+Stop all
+Command tower
+Agent HQ
+Verification lab
+Trust vault
+Security arena
+Quarantine
+Recovery hangar
+ THE TRUST UNIVERSE
+Who can you trust?
+
+Meet three AI agents checking 100 fictional invoices. Try to fool them and see who catches the mistake.
+
+Watch a mission
+Try an attack
+Create a mission
+Judge mode · All three attacks
+LOCAL MODEL SELECTED · QWEN2.5-0.5B-INSTRUCT.GGUF
+PASS. Seven 2D icons, mobile city to agent list.
+
+CAPTURE CHECKS
+CHAPTER 0 Welcome to SENTRIX
+CHAPTER 68 Explore the city
+CHAPTER 130 Audit and discovery
+CHAPTER 315 Attack 1 · Impersonation
+CHAPTER 369 Attack 2 · Fake reviews
+CHAPTER 438 Attack 3 · Bad work
+CHAPTER 509 Incorrect result detected
+CHAPTER 534 Recovery from checkpoint
+CHAPTER 630 Flight report
+Receipt MATCH
+CHAPTER 712 Recovery comparison
+CHAPTER 754 Ask Nova
+ANSWER WHY WAS ROGUE BLOCKED?
+DONE 822

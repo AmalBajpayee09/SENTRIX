@@ -1,0 +1,15 @@
+.local/
+.venv/
+__pycache__/
+node_modules/
+.env
+*.key
+*.db
+.pytest_cache/
+
+.env.*
+*.gguf
+*.part
+*.pem
+*.sqlite*
+*.pyc
