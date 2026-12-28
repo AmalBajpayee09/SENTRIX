@@ -1,136 +1,144 @@
-<h1 align="center">SENTRIX</h1>
-<p align="center"><strong>100 invoices. Three AI agents. One dishonest teammate.</strong></p>
-
 <p align="center">
-  <a href="https://sentrix-v5.onrender.com/"><img src="docs/story/welcome.gif" width="100%" alt="Nova flies over seven islands and asks what happens when a teammate lies."></a>
+  <a href="https://sentrix-v5.onrender.com/"><img width="100%" src="docs/visuals/hero.gif" alt="SENTRIX — Nova recruits two agents to check 100 invoices. What happens when one lies?"></a>
 </p>
 
 <p align="center">
-  <a href="https://sentrix-v5.onrender.com/"><strong>▶ Launch live app · No login</strong></a> &nbsp; · &nbsp;
-  <a href="https://sentrix-v5.onrender.com/judge"><strong>Watch 82-second tour</strong></a> &nbsp; · &nbsp;
-  <a href="docs/SENTRIX-V5-One-Page.pdf">One-page brief</a> &nbsp; · &nbsp;
-  <a href="#run-locally">Run locally</a>
+  <a href="https://sentrix-v5.onrender.com/"><img src="docs/visuals/live.png" width="144" alt="Launch app"></a>
+  <a href="https://sentrix-v5.onrender.com/judge"><img src="docs/visuals/watch.png" width="144" alt="Watch demo"></a>
+  <a href="docs/SENTRIX-V5-One-Page.pdf"><img src="docs/visuals/brief.png" width="144" alt="Read brief"></a>
+  <a href="#run-locally"><img src="docs/visuals/setup.png" width="144" alt="Run locally"></a>
 </p>
 
-**Invoice 21 is off by ₹5.** The first 20 invoices have already passed inspection. Should the team start over, trust a questionable result, or find someone else to finish the job?
+<p align="center"><strong>Can an AI team catch a ₹5 lie without starting over?</strong></p>
 
-SENTRIX is an interactive 3D simulation of an AI agent network. Watch agents find teammates, check each other’s work and recover from a bad result. Every change in trust has a recorded reason.
+SENTRIX turns an invoice audit into a 3D detective story. You can watch the agents choose teammates, catch a dishonest worker and finish the job from the last verified invoice.
 
-> **[Open the live app](https://sentrix-v5.onrender.com/) and select Judge mode.** No sign-in required. Choose [the recorded walkthrough](https://sentrix-v5.onrender.com/judge) or [open the MP4 directly](https://raw.githubusercontent.com/AmalBajpayee09/SENTRIX/main/docs/story/sentrix-demo.mp4) if the server is waking up. All data and attacks are synthetic. Use only fictional questions. With cloud inference enabled, questions and task summaries go to Groq.
+> [!TIP]
+> **First visit?** Launch the app and select **Judge mode**. No login required. If the server is waking up, [play the 82-second recording](https://raw.githubusercontent.com/AmalBajpayee09/SENTRIX/main/docs/story/sentrix-demo.mp4).
 
-## 01　Meet the crew
+## 01　Nova needs a crew
 
-Nova needs two partners. One will match invoices to orders. The other will check the work independently. Click **Why this team?** during the pause to see who qualified and why.
+Nova has 100 fictional invoices to check. One agent will match invoices to orders. A second agent must independently verify the results. **Who gets the job?**
 
-| The city · Choose your mission | The crew · Follow the handoff |
-| :---: | :---: |
-| [![The floating city with Watch a mission, Try an attack and Create a mission](docs/story/city.jpg)](docs/story/city.jpg) | [![Atlas, Nova and Sentinel accept the audit](docs/story/crew.jpg)](docs/story/crew.jpg) |
+<p align="center">
+  <a href="docs/story/city.jpg"><img width="49%" src="docs/story/city.jpg" alt="Explore the floating city and choose Judge mode"></a>
+  <a href="docs/story/crew.jpg"><img width="49%" src="docs/story/crew.jpg" alt="Atlas, Nova and Sentinel accept the audit"></a>
+</p>
 
-| Agent | Responsibility | Decision in the recorded audit |
-|---|---|---|
-| 🔵 **Nova** | Finds eligible partners and coordinates handoffs | Checks 20 invoices at a time |
-| 🟠 **Atlas** | Reconciles each invoice with its order | Builds an index by order ID |
-| 🟣 **Sentinel** | Recalculates each row and signs the final report | Adds a payment totals check |
+![Nova chooses a batch of 20. Atlas indexes orders by ID. Sentinel adds a payment totals check.](docs/visuals/team.png)
+
+During the automatic pause, open **Why this team?** to inspect the candidates.
 
 <details>
-<summary><strong>Why did Atlas beat Orbit?</strong> Explore the ranking.</summary>
+<summary><strong>Atlas scored 76.8. Orbit scored 72.4. What made the difference?</strong></summary>
 
-Identity, role, permissions, availability and owner conflicts are checked first. Eligible candidates receive up to 40 points for skill, 30 for trust, 20 for reliability and 10 for availability. Reliability uses (wins + 1) / (wins + losses + 2), so a new agent starts at 50%.
+Both agents began with the same reputation. Atlas had a higher skill rating.
 
-In the opening audit Atlas scored **76.8** against Orbit’s **72.4**. Both started with the same reputation. Atlas had the higher skill rating.
+SENTRIX checks identity, role, permissions, availability and owner conflicts before ranking candidates. Skill contributes up to 40 points, trust 30, reliability 20 and availability 10. Reliability starts at 50% and updates as (wins + 1) / (wins + losses + 2).
 
-![Candidate ranking with Atlas, Orbit and Sentinel](docs/story/discovery.jpg)
+![The candidate ranking includes eligibility, skill, trust, reliability and total score](docs/story/discovery.jpg)
 
 </details>
 
-## 02　Two shortcuts to an unearned reputation
+## 02　A stolen name and three fake reviews
 
-The first audit succeeds. Now two outsiders try to borrow the crew’s credibility.
+The first audit succeeds. Two outsiders try to borrow the crew’s reputation.
 
-| **Phantom** steals a name | **Hydra** recruits three reviewers |
+| **01　Impersonation** | **02　Fake reviews** |
 | :--- | :--- |
 | [![Phantom isolated after a signature mismatch](docs/story/phantom.jpg)](docs/story/phantom.jpg) | [![Hydra isolated after three rejected reviews](docs/story/hydra.jpg)](docs/story/hydra.jpg) |
-| Phantom claims to be Atlas. The signature fails against Atlas’s registered public key. Atlas keeps its reputation. | Three linked accounts praise Hydra. None can show a verified receipt for the work. All three reviews are rejected. |
-| **Phantom’s trust　60 → 30** | **Hydra’s trust　60 → 35** |
+| Phantom claims to be Atlas. The signature fails against Atlas’s registered public key. | Three accounts praise Hydra. None can produce a verified receipt for the work. |
+| ![Phantom’s trust drops from 60 to 30](docs/visuals/phantom.png) | ![Hydra’s trust drops from 60 to 35](docs/visuals/hydra.png) |
 
-Each agent starts at 60 out of 100. Verified work earns up to five points. A review alone earns zero. SENTRIX records each score change once per task, agent and reason.
+Each agent starts at **60/100**. Verified work earns up to five points. Reviews alone earn zero. The network records each change once per task, agent and reason.
 
-## 03　The agent with a valid signature lies
+## 03　The signature is valid. The amount is wrong.
 
-Rogue passes the identity check. It completes the first batch correctly. Then it reports **₹39.57** for a difference Sentinel independently calculates as **₹34.57**.
+Rogue passes the identity check and completes the first 20 invoices correctly. On invoice 21, Rogue reports **₹39.57**. Sentinel calculates **₹34.57**.
 
-![Sentinel catches Rogue, Nova assigns Atlas and the crew celebrates a verified report](docs/story/rescue.gif)
+![Sentinel catches the ₹5 discrepancy. Nova assigns Atlas, who finishes the audit.](docs/story/rescue.gif)
 
-**Rogue’s trust drops from 60 to 40.** Sentinel rejects the second batch. Nova quarantines Rogue, ranks the available workers again and hands invoice 21 to Atlas. The first 20 verified rows stay in the report.
+<img src="docs/visuals/rogue.png" width="240" alt="Rogue’s trust drops from 60 to 40">
 
-A signature proves who submitted a result. The independent calculation catches the lie.
+Sentinel rejects the second batch. Nova isolates Rogue and ranks the remaining workers. Atlas picks up **at invoice 21**. The first 20 verified rows stay in the report.
+
+The signature identifies who sent the result. Recalculating the amount exposes the lie.
 
 ## 04　What if nobody took over?
 
-That question inspired the bonus feature. Open **Compare recovery** to run the same synthetic ledger twice in isolated networks. Only the replacement policy changes.
+Open **Compare recovery** to run the same ledger twice. Both runs start with the same wrong result. Only one allows Nova to find a replacement.
 
-| Recorded comparison · seed 42 | No replacement | One replacement |
-|---|---:|---:|
-| Verified invoices | 20 / 100 | **100 / 100** |
-| Batches submitted, including the rejected batch | 2 | 6 |
-| Final receipt | None | **Signed** |
+![Without replacement, 20 of 100 invoices pass verification in two submissions and no receipt is issued. With Atlas, all 100 pass in six submissions and the receipt is signed.](docs/visuals/outcome.png)
 
-| Compare both outcomes | Inspect the signed result |
-| :---: | :---: |
-| [![Two runs show 20 and 100 verified invoices](docs/story/recovery.jpg)](docs/story/recovery.jpg) | [![Report with 63 valid invoices and 37 exceptions, signature verified](docs/story/proof.jpg)](docs/story/proof.jpg) |
+**80 more invoices checked.** The final audit flags 12 duplicates, 11 mismatches and 14 missing records. Those 37 exceptions total **₹1,11,249.68** in synthetic differences. The rejected ₹5 change never enters the final report.
 
-**100 checked does not mean 100 correct.** The crew found 12 duplicates, 11 mismatches and 14 missing records. The 37 exceptions totalled **₹1,11,249.68** in synthetic differences. The rejected ₹5 change never entered the final report.
+<details>
+<summary><strong>Inspect the two runs and the signed receipt</strong></summary>
 
-## 05　Question the verdict
+[![Side-by-side policy outcomes from the recovery comparison](docs/story/recovery.jpg)](docs/story/recovery.jpg)
 
-| Ask Nova | Inspect the evidence |
-| :---: | :--- |
-| [![Nova explains Rogue’s trust penalty using the incident register](docs/story/nova.jpg)](docs/story/nova.jpg) | **Ask Nova** → “Why was Rogue blocked?”<br><br>**Replay** → Scrub back to invoice 21 and inspect the checkpoint and scores.<br><br>**View proof** → Verify the signature and compare the report hash.<br><br>**Export evidence** → Save the tour before resetting. |
+[![63 valid invoices and 37 exceptions. The signature and current report match.](docs/story/proof.jpg)](docs/story/proof.jpg)
 
-Replay reads recorded snapshots. Nova answers from the **current** register. An optional model routes the question to a topic. Explicit keyword checks help correct routing mistakes, and the application retrieves the recorded facts.
+</details>
 
-> **You control the mission.** Pause, resume, cancel or stop all work. Ending the guided tour only ends automatic navigation. Use **Stop all** to halt the network.
+## 05　Ask Nova what happened
+
+<a href="docs/story/nova.jpg"><img align="right" width="40%" src="docs/story/nova.jpg" alt="Nova explains Rogue’s trust penalty using the incident register"></a>
+
+**Ask Nova** → “Why was Rogue blocked?”
+
+**Replay** → Return to invoice 21. Compare the trust scores before and after the error.
+
+**View proof** → Verify the signature and check the report hash.
+
+**Export evidence** → Save the tour before resetting.
+
+<br clear="all">
+
+Replay reads historical snapshots. Nova answers from the current register. A model can classify the question, and code retrieves the relevant facts.
+
+> **You stay in control.** Pause, resume or cancel a task. **End tour** stops guided navigation. **Stop all** halts your network.
 
 ## Architecture
 
-One FastAPI process hosts the compiled React app and the agent network. The browser sends commands over HTTP and receives mission updates over a WebSocket. The three agents are logical roles inside the same process.
+The browser sends commands over HTTPS. A secure WebSocket carries updates back to the city. FastAPI runs the three agent roles in one process, with a separate temporary network for each hosted browser session.
 
-```mermaid
-flowchart TD
-    UI["3D city and mission controls"] -->|HTTP commands| API["FastAPI"]
-    API -->|WebSocket events| UI
-    API --> N["Nova · discovery and coordination"]
-    N --> W["Worker · reconcile one batch"]
-    W --> V{"Sentinel checks each row"}
-    V -->|Accepted| C["Save verified checkpoint"]
-    C -->|More invoices| W
-    C -->|Full audit passes| R["Sign the final receipt"]
-    V -->|Rejected| Q["Quarantine worker and reduce trust"]
-    Q -->|Retry available| N
-    Q -->|No retry| S["Stop without a receipt"]
-    C --> DB[("SQLite")]
-    R --> DB
-    Q --> DB
-```
+[![Architecture showing the browser, FastAPI, Nova, worker and Sentinel. Accepted batches advance the checkpoint. Rejected batches trigger one retry or stop without a receipt.](docs/visuals/architecture.png)](docs/visuals/architecture.png)
 
-### What the model can decide
+<details>
+<summary><strong>Trace a decision through the backend</strong></summary>
 
-A shared model can choose a batch size, a reconciliation method and a supplemental verification check. Code enforces eligibility, arithmetic, signatures, trust updates and retry limits. Signatures cover task messages, and the receiver checks sender permissions, timestamps and previously seen nonces.
+1. [main.py](backend/app/main.py) accepts a mission. [hosted.py](backend/app/hosted.py) keeps each hosted browser session separate.
+2. [network.py](backend/app/network.py) checks eligibility, ranks partners and validates signed messages. Each receiver checks task membership, permissions, timestamps and previously used nonces.
+3. [brains.py](backend/app/brains.py) lets a model choose the batch size, matching method and supplemental check. The decision log names the provider or shows **Policy fallback**.
+4. [ledger.py](backend/app/ledger.py) performs the arithmetic in integer paise. Every row is independently checked, regardless of which supplemental tool the model chose.
+5. The network saves accepted work in SQLite. Sentinel signs the report after the complete audit passes. Rejected work can trigger one replacement.
 
-Open **LLM decisions** to inspect the provider for each choice. A configured model can still time out. The UI labels those choices **Policy fallback**. The identity and review scenarios use scripted test inputs.
+</details>
 
-### Tech stack and source map
+## Tech stack
 
-| Layer | Technology | Start reading |
-|---|---|---|
-| Interactive story | React, TypeScript, Vite, Lucide | [Story.tsx](frontend/src/Story.tsx) |
-| City and characters | Three.js, React Three Fiber | [City.tsx](frontend/src/City.tsx) · [World.tsx](frontend/src/World.tsx) |
-| Music and cues | Web Audio API, bundled instrumental loop | [Ambience.tsx](frontend/src/Ambience.tsx) |
-| API and live events | Python 3.12, FastAPI, Uvicorn, WebSockets | [main.py](backend/app/main.py) |
-| Identity, discovery and trust | Ed25519, SQLite, Python cryptography | [network.py](backend/app/network.py) |
-| Reconciliation and verification | Python, integer paise | [ledger.py](backend/app/ledger.py) |
-| Tool selection and evidence | Qwen2.5 via llama.cpp, optional Groq or Ollama | [brains.py](backend/app/brains.py) · [guide.py](backend/app/guide.py) |
-| Hosting | Render Blueprint, HTTPS, WSS | [render.yaml](render.yaml) · [hosted.py](backend/app/hosted.py) |
+**Follow invoice 21** from the first click to the signed report. The animation shows where the interface, model and verification code each take over.
+
+![Six stages of the technology stack from React and Three.js through FastAPI, model selection, verification, checkpoint recovery and the signed receipt](docs/visuals/stack.gif)
+
+<details>
+<summary><strong>Explore all eight layers and their source files</strong></summary>
+
+| Layer | What runs here | Open the code |
+| :--- | :--- | :--- |
+| 🟦 **Interface** | React · TypeScript · Vite · Lucide | [Story](frontend/src/Story.tsx) |
+| 🟪 **3D scenes** | Three.js · React Three Fiber | [City](frontend/src/City.tsx) · [Crew](frontend/src/World.tsx) |
+| 🟩 **Sound** | Web Audio API · Original loop | [Ambience](frontend/src/Ambience.tsx) |
+| 🟦 **Transport** | Python 3.12 · FastAPI · Uvicorn · WebSockets | [Server](backend/app/main.py) |
+| 🟨 **Decisions** | Qwen2.5 via llama.cpp · Optional Groq or Ollama | [Tools](backend/app/brains.py) · [Q&A](backend/app/guide.py) |
+| 🟧 **Audit** | Integer arithmetic · Independent checks | [Ledger](backend/app/ledger.py) |
+| 🟩 **Trust** | Ed25519 · Python cryptography · SQLite | [Network](backend/app/network.py) |
+| 🟪 **Hosting** | Render · HTTPS · WSS | [Blueprint](render.yaml) · [Sessions](backend/app/hosted.py) |
+
+</details>
+
+All scenarios use fictional data. When Groq is enabled, questions and synthetic task summaries go to the cloud provider. Keep private information out of the demo.
 
 ## Run locally
 
