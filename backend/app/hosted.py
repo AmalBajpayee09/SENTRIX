@@ -4,7 +4,16 @@ import os
 import secrets
 from urllib.parse import parse_qs
 from fastapi import Request
-from fastapi.responses import HTMLResponse, RedirectResponse, PlainTextResponse
+from pathlib import Path
+from fastapi.responses import HTMLResponse, RedirectResponse, PlainTextResponse, FileResponse
+
+STORY = Path(__file__).resolve().parents[2] / "docs" / "story"
+PUBLIC_TOUR = {
+    "/judge": STORY / "index.html",
+    "/judge/film.mp4": STORY / "sentrix-demo.mp4",
+    "/judge/poster.jpg": STORY / "city.jpg",
+    "/judge/captions.vtt": STORY / "captions.vtt",
+}
 
 HOST = os.getenv("RENDER_EXTERNAL_HOSTNAME", "").lower()
 PASSWORD = os.getenv("DEMO_PASSWORD", "")
@@ -26,7 +35,7 @@ b{letter-spacing:.22em;color:#75efda}p{color:#c6d7ee;line-height:1.5}
 input,button{box-sizing:border-box;width:100%;border-radius:14px;padding:14px;margin-top:12px;
 font:inherit;border:none}button{background:#ffdc76;cursor:pointer;font-weight:bold}</style>
 <form method=post action="/login"><b>SENTRIX</b><h1>Enter mission control</h1>
-<p>Shared judge demo. Use fictional data only. When Groq is enabled, task summaries and questions go to Groq.</p>
+<p><a href="/judge" style="color:#75efda">▶ Watch the 82-second tour without signing in</a></p><p>Shared judge demo. Use fictional data only. When Groq is enabled, task summaries and questions go to Groq.</p>
 <label>Demo password<input required type=password name=password autocomplete=current-password></label>
 <button>Enter the city</button></form></html>"""
 
@@ -38,6 +47,13 @@ def authorized(req):
 
 
 async def gate(req: Request, call_next):
+    # Exact allowlist. The tour never reads agent state or calls an LLM.
+    if req.method in {"GET", "HEAD"} and req.url.path in PUBLIC_TOUR:
+        return FileResponse(PUBLIC_TOUR[req.url.path], headers={
+            "X-Content-Type-Options": "nosniff",
+            "Referrer-Policy": "no-referrer",
+            "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self'; img-src 'self'; frame-ancestors 'none'",
+        })
     if not HOST or req.url.path == "/healthz":
         return await call_next(req)
     if req.headers.get("host", "").lower() != HOST:

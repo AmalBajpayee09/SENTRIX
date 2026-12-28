@@ -1,42 +1,165 @@
-# SENTRIX V5 | Render demo edition
+<h1 align="center">SENTRIX</h1>
+<p align="center"><strong>100 invoices. Three AI agents. One dishonest teammate.</strong></p>
 
-The source and compiled UI are both included. Use a new folder. The local Windows instructions below still apply. The hosted edition adds a password screen, WSS, HTTPS origin checks and optional Groq inference. Test results in docs/V5-tests.txt describe the original local Qwen build. The deployment adapter was tested with an HTTPS test client and mocked Groq responses. No live Render or Groq account was used.
+<p align="center">
+  <a href="https://sentrix-v5.onrender.com/judge"><img src="docs/story/welcome.gif" width="100%" alt="Nova flies over seven islands and asks what happens when a teammate lies."></a>
+</p>
 
-## Deploy from GitHub
+<p align="center">
+  <a href="https://sentrix-v5.onrender.com/judge"><strong>▶ Judge tour · No login</strong></a> &nbsp; · &nbsp;
+  <a href="https://sentrix-v5.onrender.com/"><strong>Live app · Sign in</strong></a> &nbsp; · &nbsp;
+  <a href="docs/SENTRIX-V5-One-Page.pdf">One-page brief</a> &nbsp; · &nbsp;
+  <a href="#run-locally">Run locally</a>
+</p>
 
-1. In this directory run git init -b main, git add ., git status, git commit -m "SENTRIX V5". Add your empty GitHub repository as origin and push main. Include frontend/dist and render.yaml. Keep secrets, generated keys, .local and model files out of Git.
-2. At https://dashboard.render.com create a Blueprint, connect this repository and use the root render.yaml. Confirm Free plan. Enter a unique random DEMO_PASSWORD of at least 16 characters in the Render prompt. Share that demo password privately with judges only.
-3. The service uses a single worker. The root URL opens the login screen. The public /healthz only reports readiness. Reload after restarts. Sessions expire after eight hours. All visitors with access control the same synthetic network. Only one user should operate the tour at a time.
-4. Optional cloud inference requires GROQ_API_KEY in the Render service Environment settings. Save and redeploy. The default GROQ_MODEL is openai/gpt-oss-20b. Use a free-plan key. Groq receives tool selection prompts with synthetic counts and agent questions. Never enter private data. The API key stays on the server. Without a key, tools use local rules. A failed API request falls back to policy. Check individual decisions for the provider.
-5. Run Judge mode. Check the signed proof and export evidence before resetting. Free instances sleep and local SQLite state and keys can disappear on restart. The hosted demo is for trusted reviewers only. No multi-user isolation or production access management. Use Start-AI.cmd for offline Qwen inference after installing locally.
-6. To test hosted behavior offline run python check_hosted.py from backend with requirements installed. After frontend edits, run npm ci and npm run build in frontend. Commit the updated dist assets before pushing. Render serves the committed bundle.
+**Invoice 21 is off by ₹5.** The first 20 invoices have already passed inspection. Should the team start over, trust a questionable result, or find someone else to finish the job?
 
-# SENTRIX V5 | Who can you trust?
+SENTRIX is an interactive 3D simulation of an AI agent network. Watch agents find teammates, check each other’s work and recover from a bad result. Every change in trust has a recorded reason.
 
-A local interactive 3D demo. Three agents audit synthetic invoices and expose dishonest work. Start with **Start-AI.cmd** on Windows with Python 3.12 x64. Leave the terminal open and visit http://127.0.0.1:8000. Use a fresh folder, stop V4 first and refresh with Ctrl+F5. **Start.cmd** is the faster rules-only alternative. The frontend is prebuilt.
+> **Judges can start here without a password.** [Watch the 82-second recording with sound and chapter controls](https://sentrix-v5.onrender.com/judge) or [open the MP4 directly](https://raw.githubusercontent.com/AmalBajpayee09/SENTRIX/main/docs/story/sentrix-demo.mp4) if the server is waking up. To run a new audit, use the live app with private access or [run locally](#run-locally) and select **Judge mode**. All data and attacks are synthetic.
 
-## Your first flight
+## 01　Meet the crew
 
-1. Click **Enter mission control** to enable audio or skip the opening. Browser audio needs a click or keypress. The speaker toggles sound and remembers mute. A single original 38-second instrumental loop made with Sound plays across screens, softens on alerts and pauses in hidden tabs. Preferences can read key lines using available browser voices. Use Performance on slower GPUs, Still for reduced motion or 2D without WebGL.
-2. Pick **Judge mode** in the city for the full tour. It introduces Nova, Atlas and Sentinel, audits 100 records, demonstrates pause and resume, then runs three simulated attacks. During the automatic pause open **Why this team?** to inspect eligibility and scoring. Close the panel to let the tour continue. End tour exits guided progression. Cancel or Stop all separately to stop work.
-3. In the flight report verify the receipt, compare recovery with the same ledger, ask Nova about Rogue and export evidence. Pick a flight to replay the sequence and scrub scores and checkpoints. Replay makes no changes. Agent questions consult the latest live register, even during replay. Export before navigating away. Tour history is held in this browser session. Reset lab erases local run history and scores and is required to reuse quarantined attackers.
-4. Explore the seven islands or try **Create a mission** for a custom seed, invoice count and recovery setting. **Console** gives access to the earlier detailed controls, JSON, CSV and logs. Use one controlling browser tab. Demo identities, invoices and attacks are fixtures. Never upload real records or share backend/.local.
-5. See docs/SENTRIX-V5-One-Page.pdf for design and limitations. The accompanying video replays real recorded model events in the app at edited speed with a separately mixed soundtrack. It skips repeated work and inference waits. The live tour runs at device speed.
+Nova needs two partners. One will match invoices to orders. The other will check the work independently. Click **Why this team?** during the pause to see who qualified and why.
 
-## Windows with real local inference
+| The city · Choose your mission | The crew · Follow the handoff |
+| :---: | :---: |
+| [![The floating city with Watch a mission, Try an attack and Create a mission](docs/story/city.jpg)](docs/story/city.jpg) | [![Atlas, Nova and Sentinel accept the audit](docs/story/crew.jpg)](docs/story/crew.jpg) |
 
-Use 64-bit Python 3.12. Extract the whole ZIP into a new folder. Run Start-AI.cmd. The first launch installs the CPU runtime and downloads a 491 MB Qwen2.5-0.5B-Instruct Q4_K_M GGUF from the original Qwen Hugging Face repository. setup_model.py checks its SHA-256 before use. No weights or credentials are bundled. Allow extra time and disk space for dependencies. Open http://127.0.0.1:8000 when the terminal says Uvicorn is running. If another copy is already using port 8000, stop it first. Keep the terminal open.
+| Agent | Responsibility | Decision in the recorded audit |
+|---|---|---|
+| 🔵 **Nova** | Finds eligible partners and coordinates handoffs | Checks 20 invoices at a time |
+| 🟠 **Atlas** | Reconciles each invoice with its order | Builds an index by order ID |
+| 🟣 **Sentinel** | Recalculates each row and signs the final report | Adds a payment totals check |
 
-Click Watch a mission. Open the decisions panel and check the provider on each row. Selected means configured. Only a decision marked LLM indicates successful inference. The local model is shared across roles with separate prompts and constrained actions. Nova picks a batch size. The selected worker picks scan or index. Sentinel adds a totals or coverage check. Mandatory independent row checks always run. The attack fixtures for identity and reviews require no inference. A temporary inference failure is marked Policy fallback. Stop blocks late output but cannot instantly terminate a running native model call.
+<details>
+<summary><strong>Why did Atlas beat Orbit?</strong> Explore the ranking.</summary>
 
-The bundled CLI uses local policies for reproducible tests. For model-enabled tests run the following after AI setup in a PowerShell window in backend.
+Identity, role, permissions, availability and owner conflicts are checked first. Eligible candidates receive up to 40 points for skill, 30 for trust, 20 for reliability and 10 for availability. Reliability uses (wins + 1) / (wins + losses + 2), so a new agent starts at 50%.
 
-```powershell
-$env:SENTRIX_GGUF = (Resolve-Path .local/Qwen2.5-0.5B-Instruct.gguf).Path
-.\.venv\Scripts\python.exe -m pytest -qs
+In the opening audit Atlas scored **76.8** against Orbit’s **72.4**. Both started with the same reputation. Atlas had the higher skill rating.
+
+![Candidate ranking with Atlas, Orbit and Sentinel](docs/story/discovery.jpg)
+
+</details>
+
+## 02　Two shortcuts to an unearned reputation
+
+The first audit succeeds. Now two outsiders try to borrow the crew’s credibility.
+
+| **Phantom** steals a name | **Hydra** recruits three reviewers |
+| :--- | :--- |
+| [![Phantom isolated after a signature mismatch](docs/story/phantom.jpg)](docs/story/phantom.jpg) | [![Hydra isolated after three rejected reviews](docs/story/hydra.jpg)](docs/story/hydra.jpg) |
+| Phantom claims to be Atlas. The signature fails against Atlas’s registered public key. Atlas keeps its reputation. | Three linked accounts praise Hydra. None can show a verified receipt for the work. All three reviews are rejected. |
+| **Phantom’s trust　60 → 30** | **Hydra’s trust　60 → 35** |
+
+Each agent starts at 60 out of 100. Verified work earns up to five points. A review alone earns zero. SENTRIX records each score change once per task, agent and reason.
+
+## 03　The agent with a valid signature lies
+
+Rogue passes the identity check. It completes the first batch correctly. Then it reports **₹39.57** for a difference Sentinel independently calculates as **₹34.57**.
+
+![Sentinel catches Rogue, Nova assigns Atlas and the crew celebrates a verified report](docs/story/rescue.gif)
+
+**Rogue’s trust drops from 60 to 40.** Sentinel rejects the second batch. Nova quarantines Rogue, ranks the available workers again and hands invoice 21 to Atlas. The first 20 verified rows stay in the report.
+
+A signature proves who submitted a result. The independent calculation catches the lie.
+
+## 04　What if nobody took over?
+
+That question inspired the bonus feature. Open **Compare recovery** to run the same synthetic ledger twice in isolated networks. Only the replacement policy changes.
+
+| Recorded comparison · seed 42 | No replacement | One replacement |
+|---|---:|---:|
+| Verified invoices | 20 / 100 | **100 / 100** |
+| Batches submitted, including the rejected batch | 2 | 6 |
+| Final receipt | None | **Signed** |
+
+| Compare both outcomes | Inspect the signed result |
+| :---: | :---: |
+| [![Two runs show 20 and 100 verified invoices](docs/story/recovery.jpg)](docs/story/recovery.jpg) | [![Report with 63 valid invoices and 37 exceptions, signature verified](docs/story/proof.jpg)](docs/story/proof.jpg) |
+
+**100 checked does not mean 100 correct.** The crew found 12 duplicates, 11 mismatches and 14 missing records. The 37 exceptions totalled **₹1,11,249.68** in synthetic differences. The rejected ₹5 change never entered the final report.
+
+## 05　Question the verdict
+
+| Ask Nova | Inspect the evidence |
+| :---: | :--- |
+| [![Nova explains Rogue’s trust penalty using the incident register](docs/story/nova.jpg)](docs/story/nova.jpg) | **Ask Nova** → “Why was Rogue blocked?”<br><br>**Replay** → Scrub back to invoice 21 and inspect the checkpoint and scores.<br><br>**View proof** → Verify the signature and compare the report hash.<br><br>**Export evidence** → Save the tour before resetting. |
+
+Replay reads recorded snapshots. Nova answers from the **current** register. An optional model routes the question to a topic. Explicit keyword checks help correct routing mistakes, and the application retrieves the recorded facts.
+
+> **You control the mission.** Pause, resume, cancel or stop all work. Ending the guided tour only ends automatic navigation. Use **Stop all** to halt the network.
+
+## Architecture
+
+One FastAPI process hosts the compiled React app and the agent network. The browser sends commands over HTTP and receives mission updates over a WebSocket. The three agents are logical roles inside the same process.
+
+```mermaid
+flowchart TD
+    UI["3D city and mission controls"] -->|HTTP commands| API["FastAPI"]
+    API -->|WebSocket events| UI
+    API --> N["Nova · discovery and coordination"]
+    N --> W["Worker · reconcile one batch"]
+    W --> V{"Sentinel checks each row"}
+    V -->|Accepted| C["Save verified checkpoint"]
+    C -->|More invoices| W
+    C -->|Full audit passes| R["Sign the final receipt"]
+    V -->|Rejected| Q["Quarantine worker and reduce trust"]
+    Q -->|Retry available| N
+    Q -->|No retry| S["Stop without a receipt"]
+    C --> DB[("SQLite")]
+    R --> DB
+    Q --> DB
 ```
 
-For Linux in the backend virtual environment, install requirements.txt then run:
+### What the model can decide
+
+A shared model can choose a batch size, a reconciliation method and a supplemental verification check. Code enforces eligibility, arithmetic, signatures, trust updates and retry limits. Signatures cover task messages, and the receiver checks sender permissions, timestamps and previously seen nonces.
+
+Open **LLM decisions** to inspect the provider for each choice. A configured model can still time out. The UI labels those choices **Policy fallback**. The identity and review scenarios use scripted test inputs.
+
+### Tech stack and source map
+
+| Layer | Technology | Start reading |
+|---|---|---|
+| Interactive story | React, TypeScript, Vite, Lucide | [Story.tsx](frontend/src/Story.tsx) |
+| City and characters | Three.js, React Three Fiber | [City.tsx](frontend/src/City.tsx) · [World.tsx](frontend/src/World.tsx) |
+| Music and cues | Web Audio API, bundled instrumental loop | [Ambience.tsx](frontend/src/Ambience.tsx) |
+| API and live events | Python 3.12, FastAPI, Uvicorn, WebSockets | [main.py](backend/app/main.py) |
+| Identity, discovery and trust | Ed25519, SQLite, Python cryptography | [network.py](backend/app/network.py) |
+| Reconciliation and verification | Python, integer paise | [ledger.py](backend/app/ledger.py) |
+| Tool selection and evidence | Qwen2.5 via llama.cpp, optional Groq or Ollama | [brains.py](backend/app/brains.py) · [guide.py](backend/app/guide.py) |
+| Hosting | Render Blueprint, HTTPS, WSS | [render.yaml](render.yaml) · [hosted.py](backend/app/hosted.py) |
+
+## Run locally
+
+Windows users need **64-bit Python 3.12** and Git. The frontend is prebuilt. In PowerShell, choose one launcher.
+
+```powershell
+git clone https://github.com/AmalBajpayee09/SENTRIX.git
+Set-Location SENTRIX
+.\Start-AI.cmd
+```
+
+**Start-AI.cmd** installs the CPU runtime and downloads a checksum-verified Qwen2.5-0.5B-Instruct GGUF model of about 491 MB. For a faster first run using deterministic policies, use `.\Start.cmd` instead. Both need internet for first-time dependency installation.
+
+After Uvicorn starts, open [localhost on port 8000](http://127.0.0.1:8000). Click **Enter mission control** to enable sound. Preferences offers Performance, Still and 2D graphics. Keep the terminal open.
+
+<details>
+<summary><strong>Linux setup and optional local inference</strong></summary>
+
+From the repository root, run the following in Bash.
+
+```bash
+cd backend
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+For Qwen, stop the server and run these commands in the activated environment.
 
 ```bash
 python -m pip install --only-binary=:all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu llama-cpp-python==0.3.38
@@ -45,53 +168,56 @@ export SENTRIX_GGUF="$PWD/.local/Qwen2.5-0.5B-Instruct.gguf"
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-## Windows quick start without model
+Alternatively, set `SENTRIX_MODEL` to an installed Ollama model with the local service running on port 11434. Unset the other provider variables first.
 
-Install Python 3.12 with python on PATH. Extract the entire ZIP. Double-click Start.cmd, wait for Uvicorn to start and open http://127.0.0.1:8000 in Chrome or Edge. The first installation requires internet. Stop with Ctrl+C. If port 8000 is busy use 8010 below and open that port.
+</details>
 
-PowerShell from the extracted folder containing Start.cmd:
+<details>
+<summary><strong>Reproduce each attack and run the tests</strong></summary>
+
+In the city, choose **Try an attack** and select **Stolen identity**, **Fake reviews** or **Bad work**. Use **Settings** to change recovery. Quarantined attackers stay isolated. Export evidence before **Reset lab** erases local history and scores.
+
+For isolated policy runs, open a second PowerShell window at the repository root after setup.
 
 ```powershell
 Set-Location backend
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
-
-Linux from backend: create a Python 3.12 venv, activate it, run python -m pip install -r requirements.txt then python -m uvicorn app.main:app --host 127.0.0.1 --port 8000. Tested on Linux. Windows commands provided but untested. Always use a single worker.
-
-## Reproduce locally
-
-Second PowerShell in backend:
-
-```powershell
 .\.venv\Scripts\python.exe -m app.cli demo
 .\.venv\Scripts\python.exe -m app.cli attack impersonation
 .\.venv\Scripts\python.exe -m app.cli attack fake-reviews
 .\.venv\Scripts\python.exe -m app.cli attack bad-work
-.\.venv\Scripts\python.exe -m app.cli recovery
 .\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe check_hosted.py
 ```
 
-Each CLI run uses its own temporary network. The browser persists state under backend/.local. Never share that folder. Clearing the stop latch does not restart a stopped mission. Reset lab deletes local history and resets scores, keeping local identity keys. Use a fresh SENTRIX_HOME directory for new identities. A restart interrupts any pending mission.
+To include the model tests after AI setup, run the following in the same backend directory.
 
-## Classic console walkthrough (Console button)
+```powershell
+$env:SENTRIX_GGUF = (Resolve-Path .local/Qwen2.5-0.5B-Instruct.gguf).Path
+.\.venv\Scripts\python.exe -m pytest -qs
+```
 
-1. Network > Launch mission. Keep seed 42, 100 invoices. Inspect Discovery for ranking, Contract for input hash and the live feed for signed handoffs. Pause and resume.
-2. Scroll down after Verified. Expect 37 exceptions and INR 111249.68. Verify signature and export JSON and CSV. Receipt verification separately checks signature and the current output hash.
-3. Security lab > Impersonation > Run attack. Phantom's test transport signs the false claim. Profile score falls from 60 to 30, Atlas unaffected.
-4. Fake reviews > Run attack. Three Echo accounts lack receipts. Hydra signs the solicitation and drops to 35.
-5. Bad work > Run attack. Rogue initially has exclusive worker availability in this scenario. The first row of the second batch (index 25 with default rules and index 20 in the recorded Qwen run) is changed by 500 paise. Trust falls to 40. Recovery reopens the healthy worker pool. Inspect the recovery event and verified report. Disable self-healing after a reset to see rejection without replacement.
-6. Trust log > click a change. Agents > suspend Atlas. Run another mission and observe Orbit. Start a fresh mission and click Stop all. Clear stop before resetting. Repeating an attack requires a reset because the perpetrator stays quarantined.
+[Recorded V5 tests](docs/V5-tests.txt) show 27 passes with local Qwen and 24 passes with three model tests skipped in policy mode. The hosted adapter test uses mocked Groq responses. The video replays real recorded V5 events with shortened waits and separately mixed audio.
 
-## Developer build
+</details>
 
-From frontend with Node 24 run npm ci, npx tsc, npm run build. Restart the server. For hot reload run npm run dev while the backend is running on port 8000 and open http://127.0.0.1:5173. The shipped production bundle needs no Node runtime. Use the 2D selector if the GPU is slow.
+<details>
+<summary><strong>Deploy on Render or change the frontend</strong></summary>
 
-## Alternative local model provider
+1. Connect a Render Blueprint to the repository, select [render.yaml](render.yaml) and confirm the Free plan.
+2. The public [judge tour](docs/story/index.html) at `/judge` serves only a recorded video, captions and poster. It cannot operate the network. Set a unique `DEMO_PASSWORD` of at least 16 characters in Render. Share it privately with reviewers. The public readiness path is `/healthz`.
+3. Optional cloud inference uses `GROQ_API_KEY` and defaults to `GROQ_MODEL=openai/gpt-oss-20b`. With Groq enabled, synthetic task summaries and user questions go to the provider. Keep secrets out of Git and use fictional inputs only.
+4. Use a single worker and one controlling browser tab. Reviewers share one network. The service can sleep and lose its temporary database and keys on restart. Export before leaving.
+5. After editing the frontend, use Node 24 and run `npm ci`, `npx tsc` and `npm run build` inside `frontend`. Commit the updated `frontend/dist` folder. Render serves that bundle.
 
-Default operation uses deterministic software agents. For optional local Ollama planning set $env:SENTRIX_MODEL to an exact locally installed model name before starting the server. The adapter calls loopback port 11434, requests schema-constrained tool choices per role, and falls back to local policy on invalid responses. No model controls permissions or arithmetic. No external provider included. An actual Ollama model was not available for live testing.
+The local launchers use loopback. Never expose the local server directly or publish `backend/.local`.
 
-## Original local-only deployment
+</details>
 
-The bundled static build is served by FastAPI. For a private remote demo run the Linux steps on the host with loopback binding and forward the port from your own machine using ssh -L 8000:127.0.0.1:8000 user@host. Open the same local address. No public deployment was performed. Do not expose this demo publicly. Loopback and origin checks do not provide user authentication. Keep the SQLite state and test keys private. See docs for architecture, boundaries and evidence.
+## What this demo proves
+
+A verifier can catch an incorrect result from a known agent and preserve earlier verified work. The bad-work scenario reserves the first assignment for Rogue so the failure is repeatable. The exact invoice depends on batch size. The recorded example uses seed 42 and batches of 20.
+
+The controller, host, identity registry and Sentinel are trusted. There is one retry and no backup verifier. A compromised host, collusion across independent owners and durable recovery after a server restart remain outside this prototype.
+
+<p align="center"><strong>Built for Dumroo Hackathon 2026 · Problem 2 · Social Network for AI Agents</strong></p>
+<p align="center"><a href="docs/SENTRIX-V5-One-Page.pdf">Design and AI usage log</a> · <a href="docs/V5-tests.txt">Test evidence</a> · <a href="https://sentrix-v5.onrender.com/">Return to the city ↗</a></p>
