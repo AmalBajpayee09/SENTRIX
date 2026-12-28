@@ -1,11 +1,11 @@
-"""Single shared, password-protected Render demo. No public write access."""
+"""One isolated, ephemeral synthetic network per Render browser session."""
 
-import os
-import secrets
-from urllib.parse import parse_qs
-from fastapi import Request
+import asyncio, os, secrets, tempfile, time
+from collections import deque
 from pathlib import Path
-from fastapi.responses import HTMLResponse, RedirectResponse, PlainTextResponse, FileResponse
+from fastapi import Request
+from fastapi.responses import FileResponse, PlainTextResponse
+from .network import Network
 
 STORY = Path(__file__).resolve().parents[2] / "docs" / "story"
 PUBLIC_TOUR = {
@@ -16,67 +16,134 @@ PUBLIC_TOUR = {
 }
 
 HOST = os.getenv("RENDER_EXTERNAL_HOSTNAME", "").lower()
-PASSWORD = os.getenv("DEMO_PASSWORD", "")
-TOKEN = secrets.token_urlsafe(32)
+
 if os.getenv("RENDER") and not HOST:
     raise RuntimeError("Missing RENDER_EXTERNAL_HOSTNAME")
-if HOST and len(PASSWORD) < 16:
-    raise RuntimeError(
-        "Set DEMO_PASSWORD to a unique secret of at least 16 characters."
-    )
 
-LOGIN = """<!doctype html><html lang="en"><meta charset="utf-8">
-<meta name=viewport content="width=device-width,initial-scale=1">
-<title>SENTRIX | Judge access</title>
-<style>body{background:radial-gradient(ellipse at top,#224988,#081329 75%);color:white;
-display:grid;place-items:center;margin:0;min-height:100svh;font:16px system-ui}
-form{background:#0b193acc;padding:32px;border-radius:24px;border:1px solid #5478a8;width:min(76vw,370px)}
-b{letter-spacing:.22em;color:#75efda}p{color:#c6d7ee;line-height:1.5}
-input,button{box-sizing:border-box;width:100%;border-radius:14px;padding:14px;margin-top:12px;
-font:inherit;border:none}button{background:#ffdc76;cursor:pointer;font-weight:bold}</style>
-<form method=post action="/login"><b>SENTRIX</b><h1>Enter mission control</h1>
-<p><a href="/judge" style="color:#75efda">▶ Watch the 82-second tour without signing in</a></p><p>Shared judge demo. Use fictional data only. When Groq is enabled, task summaries and questions go to Groq.</p>
-<label>Demo password<input required type=password name=password autocomplete=current-password></label>
-<button>Enter the city</button></form></html>"""
+COOKIE = "__Host-sentrix-demo"
+visits = {}
+pending = {}
+MAX_VISITS = 24
+IDLE = 30 * 60
 
 
-def authorized(req):
-    return not HOST or secrets.compare_digest(
-        req.cookies.get("sentrix", "").encode(), TOKEN.encode()
-    )
+class Visit:
+    def __init__(self, advance):
+        self.last = time.monotonic()
+        self.sockets = 0
+        self.folder = tempfile.TemporaryDirectory(prefix="sentrix-")
+        self.network = Network(self.folder.name)
+        self.runner = asyncio.create_task(advance(self.network))
+        self.posts = deque()
+        self.compares = deque()
+
+    async def close(self):
+        self.runner.cancel()
+        await asyncio.gather(self.runner, return_exceptions=True)
+        self.network.db.close()
+        self.folder.cleanup()
+
+
+def find(req):
+    token = req.cookies.get(COOKIE, "")
+    if (
+        token in pending
+        and req.url.path in ("/live", "/api/health", "/api/state")
+        and len(visits) < MAX_VISITS
+    ):
+        pending.pop(token, None)
+        visits[token] = Visit(req.app.state.advance)
+    return visits.get(token)
+
+
+def limit(queue, count, window):
+    now = time.monotonic()
+    while queue and now - queue[0] >= window:
+        queue.popleft()
+    if len(queue) >= count:
+        return False
+    queue.append(now)
+    return True
+
+
+async def shutdown():
+    pending.clear()
+    while visits:
+        _, visitor = visits.popitem()
+        await visitor.close()
+
+
+async def reaper():
+    while True:
+        await asyncio.sleep(30)
+        for key, issued in list(pending.items()):
+            if time.monotonic() - issued > 180:
+                pending.pop(key, None)
+        for token, v in list(visits.items()):
+            if time.monotonic() - v.last > IDLE:
+                visits.pop(token, None)
+                await v.close()
 
 
 async def gate(req: Request, call_next):
     # Exact allowlist. The tour never reads agent state or calls an LLM.
     if req.method in {"GET", "HEAD"} and req.url.path in PUBLIC_TOUR:
-        return FileResponse(PUBLIC_TOUR[req.url.path], headers={
-            "X-Content-Type-Options": "nosniff",
-            "Referrer-Policy": "no-referrer",
-            "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self'; img-src 'self'; frame-ancestors 'none'",
-        })
+        return FileResponse(
+            PUBLIC_TOUR[req.url.path],
+            headers={
+                "X-Content-Type-Options": "nosniff",
+                "Referrer-Policy": "no-referrer",
+                "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self'; img-src 'self'; frame-ancestors 'none'",
+            },
+        )
+
     if not HOST or req.url.path == "/healthz":
         return await call_next(req)
     if req.headers.get("host", "").lower() != HOST:
         return PlainTextResponse("Wrong host", 400)
-    if req.url.path == "/login" and req.method == "POST":
-        if req.headers.get("origin") != "https://" + HOST:
-            return PlainTextResponse("Origin rejected", 403)
-        if int(req.headers.get("content-length") or 0) > 4096:
-            return PlainTextResponse("Too large", 413)
-        value = parse_qs((await req.body()).decode(errors="replace")).get(
-            "password", [""]
-        )[0]
-        if not secrets.compare_digest(value.encode(), PASSWORD.encode()):
-            return HTMLResponse(
-                LOGIN.replace("Demo password", "Incorrect password. Try again"), 401
-            )
-        response = RedirectResponse("/", 303)
-        response.set_cookie(
-            "sentrix", TOKEN, secure=True, httponly=True, samesite="lax", max_age=28800
+    visit = find(req)
+    if req.url.path in ("/", "/index.html") and req.method == "GET":
+        if not visit:
+            if len(visits) >= MAX_VISITS:
+                return PlainTextResponse(
+                    "All mission slots are busy. Watch the tour at /judge or try again shortly.",
+                    503,
+                    headers={"Retry-After": "60"},
+                )
+            token = secrets.token_urlsafe(32)
+            if len(pending) >= 512:
+                pending.pop(next(iter(pending)))
+            pending[token] = time.monotonic()
+        else:
+            token = req.cookies[COOKIE]
+        if visit:
+            visit.last = time.monotonic()
+        res = await call_next(req)
+        res.headers["Cache-Control"] = "private, no-store"
+        res.headers["X-Frame-Options"] = "DENY"
+        res.set_cookie(
+            COOKIE, token, secure=True, httponly=True, samesite="lax", path="/"
         )
-        return response
-    if not authorized(req):
-        if req.method == "GET" and req.url.path == "/":
-            return HTMLResponse(LOGIN, headers={"Cache-Control": "no-store"})
-        return PlainTextResponse("Sign in to the demo", 401)
+        return res
+    if req.url.path.startswith("/api/"):
+        if not visit:
+            return PlainTextResponse("Reload the page to start a session", 401)
+        if req.method == "POST":
+            if (
+                req.headers.get("origin") != "https://" + HOST
+                or req.headers.get("x-sentrix") != "local"
+            ):
+                return PlainTextResponse("Origin rejected", 403)
+            length = req.headers.get("content-length", "")
+            if not length.isdecimal() or len(length) > 6 or int(length) > 16384:
+                return PlainTextResponse("Invalid request size", 413)
+            if not limit(visit.posts, 45, 60) or (
+                req.url.path == "/api/compare" and not limit(visit.compares, 4, 60)
+            ):
+                return PlainTextResponse("Take a short break", 429)
+        visit.last = time.monotonic()
+        req.state.visit = visit
+        res = await call_next(req)
+        res.headers["Cache-Control"] = "private, no-store"
+        return res
     return await call_next(req)

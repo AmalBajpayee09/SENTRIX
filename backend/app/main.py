@@ -8,10 +8,10 @@ from . import hosted
 from .brains import available, decide
 from .network import Network, Path, digest
 
-net = Network(os.getenv("SENTRIX_HOME", ".local"))
+local_network = None if hosted.HOST else Network(os.getenv("SENTRIX_HOME", ".local"))
 
 
-async def advance():
+async def advance(net):
     while True:
         await asyncio.sleep(1.05)
         task = net.s["task"]
@@ -25,15 +25,28 @@ async def advance():
 
 @asynccontextmanager
 async def life(app):
-    runner = asyncio.create_task(advance())
-    yield
-    runner.cancel()
+    runner = asyncio.create_task(
+        hosted.reaper() if hosted.HOST else advance(local_network)
+    )
+    try:
+        yield
+    finally:
+        runner.cancel()
+        await asyncio.gather(runner, return_exceptions=True)
+        await hosted.shutdown()
 
 
-app = FastAPI(lifespan=life)
+app = FastAPI(
+    lifespan=life,
+    docs_url=None if hosted.HOST else "/docs",
+    redoc_url=None if hosted.HOST else "/redoc",
+    openapi_url=None if hosted.HOST else "/openapi.json",
+)
 app.add_middleware(
     TrustedHostMiddleware,
-    allowed_hosts=[hosted.HOST] if hosted.HOST else ["localhost", "127.0.0.1"],
+    allowed_hosts=(
+        [hosted.HOST.split(":")[0]] if hosted.HOST else ["localhost", "127.0.0.1"]
+    ),
 )
 
 
@@ -62,9 +75,12 @@ async def local(req: Request, call_next):
         not origin(req) or req.headers.get("x-sentrix") != "local"
     ):
         return Response(status_code=403)
+    if req.url.path.startswith("/api/"):
+        req.state.network = req.state.visit.network if hosted.HOST else local_network
     return await call_next(req)
 
 
+app.state.advance = advance
 app.middleware("http")(hosted.gate)
 
 
@@ -79,12 +95,16 @@ async def health():
 
 
 @app.get("/api/state")
-async def state():
+async def state(request: Request):
+    net = request.state.network
     return net.s
 
 
 @app.post("/api/run")
-async def run(r: Run):
+async def run(request: Request, r: Run):
+    net = request.state.network
+    if hosted.HOST and len(net.s["events"]) >= 650:
+        raise HTTPException(409, "Export your evidence and reset the lab.")
     try:
         use = bool(r.ai and available() and r.scenario in ("mission", "bad-work"))
         net.start(**r.model_dump(exclude={"ai"}), use_model=use)
@@ -94,7 +114,8 @@ async def run(r: Run):
 
 
 @app.post("/api/check")
-async def check(doc: dict):
+async def check(request: Request, doc: dict):
+    net = request.state.network
     return dict(
         valid=net.valid_receipt(doc),
         matches=doc.get("body", {}).get("output") == digest(net.s["report"]),
@@ -102,8 +123,15 @@ async def check(doc: dict):
 
 
 @app.post("/api/control/{action}")
-async def control(action: str, name: str = ""):
+async def control(request: Request, action: str, name: str = ""):
+    net = request.state.network
     s = net.s
+    if (
+        hosted.HOST
+        and len(s["events"]) >= 900
+        and action not in ("stop", "cancel", "clear", "reset", "resume")
+    ):
+        raise HTTPException(409, "Export your evidence and reset the lab.")
     if action == "stop":
         s["halt"] = True
         net.close("Stopped")
@@ -136,19 +164,36 @@ async def control(action: str, name: str = ""):
 
 @app.websocket("/live")
 async def live(ws: WebSocket):
-    if not origin(ws) or not hosted.authorized(ws):
+    visit = hosted.find(ws)
+    if not origin(ws) or (hosted.HOST and (not visit or visit.sockets >= 4)):
         return await ws.close()
+    net = visit.network if visit else local_network
     await ws.accept()
+    if visit:
+        visit.sockets += 1
     old = None
     try:
         while True:
+            if visit and hosted.find(ws) is not visit:
+                await ws.close(code=1008)
+                return
             marker = (net.s["task"], len(net.s["events"]), net.s["status"])
             if old != marker:
                 await ws.send_json(net.s)
                 old = marker
-            await asyncio.sleep(0.15)
+            try:
+                message = await asyncio.wait_for(ws.receive(), timeout=0.15)
+                if message["type"] == "websocket.disconnect":
+                    return
+                await ws.close(code=1008)
+                return
+            except asyncio.TimeoutError:
+                pass
     except Exception:
         return
+    finally:
+        if visit:
+            visit.sockets -= 1
 
 
 from . import guide
@@ -161,7 +206,8 @@ class Ask(BaseModel):
 
 
 @app.post("/api/ask")
-async def ask(req: Ask):
+async def ask(request: Request, req: Ask):
+    net = request.state.network
     if req.agent not in net.s["agents"]:
         raise HTTPException(404, "Unknown agent")
     if req.ai and not net.s["halt"]:
@@ -173,7 +219,8 @@ async def ask(req: Ask):
 
 
 @app.post("/api/compare")
-async def compare():
+async def compare(request: Request):
+    net = request.state.network
     if net.s["halt"] or net.s["status"] in ("Running", "Paused"):
         raise HTTPException(409, "Finish the current run or clear stop first.")
     c = net.s["contract"]

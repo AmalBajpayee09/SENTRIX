@@ -2,12 +2,12 @@
 <p align="center"><strong>100 invoices. Three AI agents. One dishonest teammate.</strong></p>
 
 <p align="center">
-  <a href="https://sentrix-v5.onrender.com/judge"><img src="docs/story/welcome.gif" width="100%" alt="Nova flies over seven islands and asks what happens when a teammate lies."></a>
+  <a href="https://sentrix-v5.onrender.com/"><img src="docs/story/welcome.gif" width="100%" alt="Nova flies over seven islands and asks what happens when a teammate lies."></a>
 </p>
 
 <p align="center">
-  <a href="https://sentrix-v5.onrender.com/judge"><strong>▶ Judge tour · No login</strong></a> &nbsp; · &nbsp;
-  <a href="https://sentrix-v5.onrender.com/"><strong>Live app · Sign in</strong></a> &nbsp; · &nbsp;
+  <a href="https://sentrix-v5.onrender.com/"><strong>▶ Launch live app · No login</strong></a> &nbsp; · &nbsp;
+  <a href="https://sentrix-v5.onrender.com/judge"><strong>Watch 82-second tour</strong></a> &nbsp; · &nbsp;
   <a href="docs/SENTRIX-V5-One-Page.pdf">One-page brief</a> &nbsp; · &nbsp;
   <a href="#run-locally">Run locally</a>
 </p>
@@ -16,7 +16,7 @@
 
 SENTRIX is an interactive 3D simulation of an AI agent network. Watch agents find teammates, check each other’s work and recover from a bad result. Every change in trust has a recorded reason.
 
-> **Judges can start here without a password.** [Watch the 82-second recording with sound and chapter controls](https://sentrix-v5.onrender.com/judge) or [open the MP4 directly](https://raw.githubusercontent.com/AmalBajpayee09/SENTRIX/main/docs/story/sentrix-demo.mp4) if the server is waking up. To run a new audit, use the live app with private access or [run locally](#run-locally) and select **Judge mode**. All data and attacks are synthetic.
+> **[Open the live app](https://sentrix-v5.onrender.com/) and select Judge mode.** No sign-in required. Choose [the recorded walkthrough](https://sentrix-v5.onrender.com/judge) or [open the MP4 directly](https://raw.githubusercontent.com/AmalBajpayee09/SENTRIX/main/docs/story/sentrix-demo.mp4) if the server is waking up. All data and attacks are synthetic. Use only fictional questions. With cloud inference enabled, questions and task summaries go to Groq.
 
 ## 01　Meet the crew
 
@@ -204,9 +204,9 @@ $env:SENTRIX_GGUF = (Resolve-Path .local/Qwen2.5-0.5B-Instruct.gguf).Path
 <summary><strong>Deploy on Render or change the frontend</strong></summary>
 
 1. Connect a Render Blueprint to the repository, select [render.yaml](render.yaml) and confirm the Free plan.
-2. The public [judge tour](docs/story/index.html) at `/judge` serves only a recorded video, captions and poster. It cannot operate the network. Set a unique `DEMO_PASSWORD` of at least 16 characters in Render. Share it privately with reviewers. The public readiness path is `/healthz`.
+2. The public [judge tour](docs/story/index.html) at `/judge` serves only a recorded video, captions and poster. It cannot operate the network. The main app opens without a password. Remove any old `DEMO_PASSWORD` from Render after deploying this update. The public readiness path is `/healthz`.
 3. Optional cloud inference uses `GROQ_API_KEY` and defaults to `GROQ_MODEL=openai/gpt-oss-20b`. With Groq enabled, synthetic task summaries and user questions go to the provider. Keep secrets out of Git and use fictional inputs only.
-4. Use a single worker and one controlling browser tab. Reviewers share one network. The service can sleep and lose its temporary database and keys on restart. Export before leaving.
+4. Use a single worker. Each browser session gets an isolated temporary network. Tabs in one browser profile share it. The demo allows 24 concurrent sessions and expires inactive runs after 30 minutes. Cloud requests share a process limit of 9 per minute and 90 per rolling day, with policy fallback. Restarts reset those counters. These limits do not guarantee a spending cap. Use a free-only API key or leave it unset. The service can sleep and lose its temporary database and keys on restart. Export before leaving.
 5. After editing the frontend, use Node 24 and run `npm ci`, `npx tsc` and `npm run build` inside `frontend`. Commit the updated `frontend/dist` folder. Render serves that bundle.
 
 The local launchers use loopback. Never expose the local server directly or publish `backend/.local`.

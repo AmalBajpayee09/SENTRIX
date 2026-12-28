@@ -28,7 +28,20 @@ def available():
     return os.getenv("SENTRIX_MODEL", "")
 
 
+from collections import deque
+import time
+
+cloud_calls = deque()
+
+
 async def cloud_choice(prompt, options):
+    # Across all visitors of the single Render process. Fallback remains visible.
+    now = time.monotonic()
+    while cloud_calls and now - cloud_calls[0] >= 86400:
+        cloud_calls.popleft()
+    if len(cloud_calls) >= 90 or (len(cloud_calls) >= 9 and now - cloud_calls[-9] < 60):
+        raise RuntimeError("Demo inference budget used")
+    cloud_calls.append(now)
     async with httpx.AsyncClient(timeout=25, trust_env=False) as client:
         response = await client.post(
             "https://api.groq.com/openai/v1/chat/completions",
